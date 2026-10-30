@@ -1,0 +1,8 @@
+# Local originals, backups and third-party audit downloads remain on this computer.
+/backups/
+/incoming/
+/docs/
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

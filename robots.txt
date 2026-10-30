@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /Cao/
+Sitemap: https://iaai-sit.github.io/Cao/sitemap.xml

@@ -1,0 +1,12 @@
+# GitHub Pages (Jekyll): publish the generated site, excluding maintenance archives.
+# Source files remain in the repository for local maintenance and backup.
+exclude:
+  - backups
+  - incoming
+  - docs
+  - scripts
+  - data
+  - README.md
+  - cv-cao.tex
+  - index.files
+  - image001.jpg
