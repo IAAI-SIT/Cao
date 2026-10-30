@@ -4,7 +4,7 @@
 
 五个静态HTML页面，data/site.json共享内容，中英文切换、检索和筛选，无前端运行时依赖。GitHub Pages：https://iaai-sit.github.io/Cao/ 。
 
-当前上线前检查见[检查报告](docs/preflight-2026-10-30.md)：静态5582项、浏览器40组1566项、HTTP41项通过；74个外链可访问或正常解析，1个DOI跳转已改为期刊直达。已准备[13文件发布包](docs/release-2026-10-30/cao-site.zip)及[最新截图](docs/screenshots/preflight-2026-10-30/manifest.json)。本轮仍未提交、推送或发布；科研数据待核项见报告。
+当前上线前检查见[检查报告](docs/preflight-2026-10-30.md)：静态5582项、浏览器40组1566项、HTTP41项通过；74个外链可访问或正常解析，1个DOI跳转已改为期刊直达。已准备[13文件发布包](docs/release-2026-10-30/cao-site.zip)及[最新截图](docs/screenshots/preflight-2026-10-30/manifest.json)。该报告记录发布前的检查时点；科研数据待核项仍保留。
 
 前期整体审查见[五页网站整体审查](docs/overall-review-2026-10-30.md)：手机页脚已统一；论文原始来源缺口由10篇降为8篇，另列会议名、卷号、术语、标准日期、专利阶段及项目信息问题。该次共享数据保持不变，后续修正见当前上线前检查报告。
 
@@ -15,6 +15,8 @@
 首页三个方向为“眼科图像智能分析、医学影像智能计算、医疗软件与装备”；首页项目两栏为“科研基金、横向研发”。中英文同步，说明与原始成果数据保留；应用记录见docs/audits/homepage-labels-update-2026-10-30.json。
 
 首页在个人信息区下方、三个具体方向上方展示总研究方向“人工智能与医学图像分析”；中英文内容维护于home.researchFocus。
+
+正式网站：https://iaai-sit.github.io/Cao/ 。GitHub Pages来源为redesign/academic-homepage分支的/(root)，HTTPS保持启用。已完成线上五页中英文及375/390/768/1440px验收；部署记录和截图保存在本地docs/deployment-2026-10-30/。
 
 ## 当前内容（2026-10-30）
 
@@ -81,4 +83,4 @@ home.projectLabels仅维护首页项目栏的中英文显示名称；projectCate
 
 2026-10-29的CV更新与对照仍见docs/cv-2026-update.md、cv-2026-reconciliation.json；这些是历史来源记录，不代替2026-10-30的外部核验结果。
 
-本轮只修改redesign/academic-homepage本地工作区，没有提交、推送、PR或合并main。
+网站通过redesign/academic-homepage分支根目录发布，保留main原提交，不创建PR。
