@@ -293,7 +293,8 @@ check(fundingRow('project-04')?.includes('已结题'),'Owner-confirmed project c
 check(data.patents.find(p=>p.id==='patent-18').type==='granted-invention'&&data.patents.find(p=>p.id==='patent-18').legalStatus.confirmed===false,'Historical grant retained without asserting tentative expiry as official fact');
 const originalManifest=JSON.parse(await read('backups/manifest.json'));
 for(const entry of originalManifest.files){const bytes=await fs.readFile(path.join(root,'backups/original',entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Original backup hash '+entry.path);}
-check(await read('cv-cao.tex')===await read('backups/original/cv-cao.tex'),'Original LaTeX unchanged');
+const legacyCVExists=await fs.access(path.join(root,'cv-cao.tex')).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;});
+check(!legacyCVExists,'Legacy LaTeX root copy removed; original retained in the hashed local backup');
 const css=await read('assets/css/site.css'),oldCSS=await read('backups/pre-cv-2026-update/assets/css/site.css');
 const researchOverviewCSS='.research-overview{font-size:16px;font-weight:650;line-height:1.5;color:var(--accent);margin:0 0 7px;overflow-wrap:anywhere}\n';
 const copyBefore=JSON.parse(await read('backups/pre-public-copy-refinement/data/site.json'));

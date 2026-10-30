@@ -73,7 +73,7 @@ home.projectLabels仅维护首页项目栏的中英文显示名称；projectCate
 
 ## 备份、核验和截图
 
-- 原主页/LaTeX：backups/original/、backups/manifest.json；根cv-cao.tex、image001.jpg、index.files/未改。
+- 原主页/LaTeX：backups/original/、backups/manifest.json；cv-cao.tex仅保留本地备份，已从当前发布分支移除；image001.jpg和index.files/保持原样，main和历史版本不变。
 - 历史快照：backups/pre-home-refinement/、pre-cv-2026-update/、pre-public-copy-refinement/、pre-spacing-refinement/。
 - 本轮修改前：backups/pre-verification-2026-10-30/、pre-owner-confirmations-2026-10-30/、pre-order-categories-contact-2026-10-30/、pre-english-original-titles-2026-10-30/、pre-patent-order-2026-10-30/。
 - 逐条外部核验、未核实项和应用账本：docs/audits/。
