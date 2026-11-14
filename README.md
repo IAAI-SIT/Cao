@@ -23,7 +23,7 @@
 - 原始论文52篇，公开显示31篇：用户2026简历49篇全部保留，外部核验后补入3篇正式出版成果；首页仍为原8篇代表作。
 - 项目23项：科研基金10项、横向研发4项、校内项目9项；首页保留8项，合并展示为科研基金4项、横向研发4项；详情页仍保留三类。缺失字段只保留在内部核对清单。
 - 专利27条：15项历史授权发明、2项授权实用新型、10项申请中。按本人确认新增2条，并将同一条A记录更新为B授权；原始公报证据与本人确认分开保存，数量不代表当前有效专利数。
-- 履历含4段工作经历、3段教育、2项行业标准、7项学术兼职/会员，工作经历在教育前；CCF高级会员按用户2026-10-30说明更新。
+- 履历展示4段工作经历、3段教育、7项学术兼职/会员，工作经历在教育前；2项历史行业标准保留在共享数据中；CCF高级会员按用户2026-10-30说明更新。
 - 审稿展示六本主要期刊及MICCAI，完整原22本名单保留在数据。英文职称Senior Engineer。
 
 本轮论文排序、项目分类、专利链接、院系沿革与邮箱保护，见[本轮更新记录](docs/order-categories-contact-2026-10-30.md)。
@@ -73,7 +73,7 @@ home.projectLabels仅维护首页项目栏的中英文显示名称；projectCate
 
 ## 备份、核验和截图
 
-- 原主页/LaTeX：backups/original/、backups/manifest.json；cv-cao.tex仅保留本地备份，已从当前发布分支移除；image001.jpg和index.files/保持原样，main和历史版本不变。
+- 原主页/LaTeX：backups/original/、backups/manifest.json；cv-cao.tex已从两个公开分支的当前文件中移除，本地备份和历史版本保留。
 - 历史快照：backups/pre-home-refinement/、pre-cv-2026-update/、pre-public-copy-refinement/、pre-spacing-refinement/。
 - 本轮修改前：backups/pre-verification-2026-10-30/、pre-owner-confirmations-2026-10-30/、pre-order-categories-contact-2026-10-30/、pre-english-original-titles-2026-10-30/、pre-patent-order-2026-10-30/。
 - 逐条外部核验、未核实项和应用账本：docs/audits/。
@@ -83,4 +83,4 @@ home.projectLabels仅维护首页项目栏的中英文显示名称；projectCate
 
 2026-10-29的CV更新与对照仍见docs/cv-2026-update.md、cv-2026-reconciliation.json；这些是历史来源记录，不代替2026-10-30的外部核验结果。
 
-网站通过redesign/academic-homepage分支根目录发布，保留main原提交，不创建PR。
+网站通过redesign/academic-homepage分支根目录发布。main仅清理旧简历源文件，发布分支的三次提交已改用GitHub隐私邮箱。

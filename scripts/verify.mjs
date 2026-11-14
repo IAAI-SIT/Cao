@@ -257,7 +257,7 @@ check(!htmls['about.html'].includes('02134632.1'),'No patent record mixed into w
 for(const html of Object.values(htmls)) {
  for(const m of html.matchAll(/data-en="[^"]*"/g)) check(html.slice(m.index,m.index+2000).match(/^data-en="[^"]*"\s+data-zh="[^"]*"/),'English and Chinese text paired');
 }
-for(const s of data.standards)check(htmls['about.html'].includes(esc(s.code)),'Standard rendered '+s.code);
+for(const s of data.standards)check(!htmls['about.html'].includes(esc(s.code)),'Historical standard retained only in source data '+s.code);
 check(!htmls['index.html'].includes('100万元')&&htmls['projects.html'].includes('100万元'),'Funding details only on full Projects page');
 for(const html of Object.values(htmls))check(!/source-note|current-source|legacy-source|verified-source|2026简历|简历记载|待核对|待确认|as recorded in the CV|pending confirmation/.test(html),'Public curation prose removed');
 check(htmls['about.html'].indexOf('id="experience"')<htmls['about.html'].indexOf('id="education"'),'Experience precedes education');
@@ -482,9 +482,9 @@ for(const s of data.standards){
  check(s.publicationDate==='2013-10-21'&&s.implementationDate==='2014-10-01'&&s.dateAsRecorded==='2013-10-01','Official labelled dates with original date retained '+s.code);
  check(s.dateEvidence.kind==='official-standard-registry'&&s.dateEvidence.url.startsWith('https://std.samr.gov.cn/'),'Official standard date source '+s.code);
 }
-check(!htmls['about.html'].includes('2013-10-01')&&htmls['about.html'].includes('发布：')&&htmls['about.html'].includes('实施：'),'Only explicitly labelled official dates displayed');
-const stripStandards=html=>html.replace(/<article class="standard-record">[\s\S]*?<\/article>/g,'');
-check(stripStandards(restoreDirectionCopy(htmls['about.html']))===stripStandards(await read(displayUpdate.backup+'/about.html')),'CV unchanged outside standard dates and direction metadata');
+check(!/standard-record|Industry standards contributions|行业标准参与/.test(htmls['about.html']),'Historical standards section hidden in both languages');
+const stripStandards=html=>html.replace(/<section class="about-section"><h2><span data-en="Industry standards contributions" data-zh="行业标准参与">[\s\S]*?<\/section>/g,'');
+check(stripStandards(restoreDirectionCopy(htmls['about.html']))===stripStandards(await read(displayUpdate.backup+'/about.html')),'CV unchanged outside hidden standards section and direction metadata');
 const stripPublicationListLink=html=>html.replace(/<a data-local href="publications.html" class="text-link">[\s\S]*?<\/a>/,'');
 const stripHomeProjectColumns=html=>html.replace(/<div class="project-columns">[\s\S]*?<\/div>/,'');
 const normalizeHomePaperOrder=html=>html.replace(/<div class="selected-grid">([\s\S]*?)<\/div>/,(_,cards)=>'<div class="selected-grid">'+[...cards.matchAll(/<article class="publication compact"[\s\S]*?<\/article>/g)].map(m=>m[0]).sort().join('')+'</div>');

@@ -98,7 +98,7 @@
      check(!/MICCAI 2023|Earlier research interests|过往研究兴趣/.test(d.body.innerText),label+' concise CV sections');
      check(d.body.innerText.includes(lang==='zh'?'中国计算机学会高级会员':'Senior Member, China Computer Federation'),label+' CCF senior member');
      check([...d.links].some(a=>a.href==='https://www.sit.edu.cn/info/2201/155331.htm'),label+' university profile');
-     check([...d.querySelectorAll('.standard-record')].every(el=>el.textContent.includes('2013-10-21')&&el.textContent.includes('2014-10-01')&&!el.textContent.includes('2013-10-01')),label+' official standard dates');
+     check(!d.querySelector('.standard-record')&&!/Industry standards contributions|行业标准参与/.test(d.body.textContent),label+' historical standards hidden');
      check(d.querySelector('#experience .department-history').textContent.includes(lang==='zh'?'2024年7月':'July 2024'),label+' department merger date');
      check(d.querySelector('#experience dd>p').textContent.includes(lang==='zh'?'智能技术学部':'Faculty of Intelligence Technology'),label+' current faculty in employment');
     }
