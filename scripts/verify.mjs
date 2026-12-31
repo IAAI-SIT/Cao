@@ -237,6 +237,18 @@ const pages=['index.html','publications.html','projects.html','patents.html','ab
 const htmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(file)])));
 const maintenanceHtmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(maintenanceUpdate.backup+'/'+file)])));
 const preferenceHtmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(preferenceUpdate.backup+'/'+file)])));
+const beforeFooterHtmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read('backups/pre-footer-date-fix-2026-12-31/'+file)])));
+const footerLabelPattern=/<span data-en="Updated [^"]*" data-zh="更新于[^"]*">[^<]*<\/span>/;
+const previousFooterLabel=beforeFooterHtmls['index.html'].match(footerLabelPattern)[0];
+const restoreFooterDate=html=>html.replace(footerLabelPattern,previousFooterLabel);
+const [updatedYear,updatedMonth]=data.meta.contentUpdate.split('-');
+const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const expectedFooterEn='Updated '+monthNames[Number(updatedMonth)-1]+' '+updatedYear;
+const expectedFooterZh='更新于'+updatedYear+'年'+Number(updatedMonth)+'月';
+for(const [file,html]of Object.entries(htmls)){
+ check(html.includes('data-en="'+expectedFooterEn+'" data-zh="'+expectedFooterZh+'"'),'Footer date follows shared content date '+file);
+ check(html.replace(footerLabelPattern,'')===beforeFooterHtmls[file].replace(footerLabelPattern,''),'Page change limited to footer date '+file);
+}
 assert.deepStrictEqual(data.publications,beforeMaintenanceUpdate.publications);checks++;
 check(data.preprints.length===2&&new Set(data.preprints.map(p=>p.id)).size===2,'Two independent preprint records');
 check(data.meta.contentCounts.publications===52&&data.meta.contentCounts.preprints===2,'Formal publication count excludes preprints');
@@ -249,7 +261,7 @@ for(const p of data.preprints){
 }
 check(!htmls['publications.html'].includes('id="preprints"'),'Hidden preprint section omitted');
 const withoutProfileRole=html=>html.replace(/<p class="profile-role">[\s\S]*?<\/p>/,'');
-check(withoutProfileRole(htmls['index.html'])===withoutProfileRole(preferenceHtmls['index.html']),'Homepage refinement limited to supervisor role');
+check(withoutProfileRole(restoreFooterDate(htmls['index.html']))===withoutProfileRole(preferenceHtmls['index.html']),'Homepage refinement limited to supervisor role');
 check(htmls['index.html'].includes('硕士生导师')&&htmls['index.html'].includes('Master&#39;s Supervisor'),'Bilingual homepage supervisor role');
 check(data.projects.every(p=>['已结题','在研'].includes(p.status)),'Consistent canonical project statuses');
 check(data.projects.filter(p=>p.status==='已结题').length===20&&data.projects.filter(p=>p.status==='在研').length===3,'20 completed and3 ongoing projects');

@@ -5,6 +5,14 @@ import { isPublicationVisible } from './display-policy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(await fs.readFile(path.join(root, 'data/site.json'), 'utf8'));
+const contentUpdateDate = new Date(data.meta.contentUpdate + 'T00:00:00Z');
+if (!Number.isFinite(contentUpdateDate.getTime()) || contentUpdateDate.toISOString().slice(0,10) !== data.meta.contentUpdate) {
+  throw new Error('meta.contentUpdate must be a valid YYYY-MM-DD date.');
+}
+const contentUpdateLabel = {
+  en: 'Updated ' + new Intl.DateTimeFormat('en-US', {year:'numeric', month:'long', timeZone:'UTC'}).format(contentUpdateDate),
+  zh: '更新于' + new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', timeZone:'UTC'}).format(contentUpdateDate)
+};
 const publicPublications = data.publications.filter(p => isPublicationVisible(p,data.publicationDisplay));
 const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bi = (en, zh) => '<span data-en="' + esc(en) + '" data-zh="' + esc(zh) + '">' + esc(en) + '</span>';
@@ -200,7 +208,7 @@ function page(key, body) {
     '<nav id="site-navigation" class="site-navigation" aria-label="Main navigation">' +
     Object.entries(pageNames).map(([k,n]) => '<a data-local href="' + pageFile(k) + '"' + (key === k ? ' aria-current="page"' : '') + '>' + bi(...n) + '</a>').join('') +
     '</nav><div class="language-switch" role="group" aria-label="Language"><button type="button" data-set-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-set-language="zh" lang="zh-CN" aria-label="简体中文" aria-pressed="false">中文</button></div></div></header>' +
-    '<main id="main" class="site-main" tabindex="-1">' + body + '</main><footer class="site-footer"><div><span>' + tr(data.meta.name) + ' · ' + tr(data.meta.affiliation) + '</span><span>' + bi('Updated October 2026','更新于2026年10月') + '</span></div></footer></body></html>\n';
+    '<main id="main" class="site-main" tabindex="-1">' + body + '</main><footer class="site-footer"><div><span>' + tr(data.meta.name) + ' · ' + tr(data.meta.affiliation) + '</span><span>' + tr(contentUpdateLabel) + '</span></div></footer></body></html>\n';
 }
 const bodies = {home:home(),publications:publicationsPage(),projects:projectsPage(),patents:patentsPage(),about:aboutPage()};
 for (const [key,body] of Object.entries(bodies)) await fs.writeFile(path.join(root,pageFile(key)),page(key,body));

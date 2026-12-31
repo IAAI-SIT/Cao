@@ -34,6 +34,10 @@
    check(w.innerWidth===width,label+' exact viewport');
    check(d.documentElement.lang===(lang==='zh'?'zh-CN':'en'),label+' initial language');
    check(d.documentElement.scrollWidth<=w.innerWidth,label+' horizontal overflow');
+   const [updateYear,updateMonth]=expectedData.meta.contentUpdate.split('-');
+   const updateMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
+   const expectedFooter=lang==='zh'?'更新于'+updateYear+'年'+Number(updateMonth)+'月':'Updated '+updateMonths[Number(updateMonth)-1]+' '+updateYear;
+   check(d.querySelector('.site-footer [data-en^="Updated "]').textContent===expectedFooter,label+' footer follows shared content date');
    check([...d.querySelectorAll('.site-footer [data-en][data-zh]')].every(el=>w.getComputedStyle(el).display==='inline'),label+' inline footer name and affiliation');
    check([...d.querySelectorAll('input:not([type=hidden]),select')].every(el=>d.querySelector('label[for="'+el.id+'"]')),label+' labelled form fields');
    const commonStyle={font:w.getComputedStyle(d.body).fontFamily,fontSize:w.getComputedStyle(d.body).fontSize,headerHeight:d.querySelector('.site-header').getBoundingClientRect().height,headerWidth:d.querySelector('.header-inner').getBoundingClientRect().width,mainWidth:d.querySelector('.site-main').getBoundingClientRect().width,mainLeft:d.querySelector('.site-main').getBoundingClientRect().left};
