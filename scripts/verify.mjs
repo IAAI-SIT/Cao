@@ -20,7 +20,25 @@ const overviewUpdate=JSON.parse(await read('docs/audits/research-overview-update
 const homepageLabelsUpdate=JSON.parse(await read('docs/audits/homepage-labels-update-2026-10-30.json'));
 const projectsLabelUpdate=JSON.parse(await read('docs/audits/projects-category-label-update-2026-10-30.json'));
 const preflightFixes=JSON.parse(await read('docs/audits/preflight-fixes-2026-10-30.json'));
-const restoredBeforePreflight=structuredClone(data);
+const maintenanceUpdate=JSON.parse(await read('docs/audits/preprints-patents-projects-2026-12-31.json'));
+const beforeMaintenanceUpdate=JSON.parse(await read(maintenanceUpdate.backup+'/data/site.json'));
+const preferenceUpdate=JSON.parse(await read('docs/audits/review-preferences-2026-12-31.json'));
+const beforePreferencesUpdate=JSON.parse(await read(preferenceUpdate.backup+'/data/site.json'));
+const restoredBeforePreferences=structuredClone(data);
+for(const change of [...preferenceUpdate.changes].reverse()){
+ let parent=restoredBeforePreferences;for(const key of change.path.slice(0,-1))parent=parent[key];
+ const key=change.path.at(-1);assert.deepStrictEqual(parent[key],change.value);
+ if(change.existedBefore)parent[key]=change.before;else delete parent[key];
+}
+assert.deepStrictEqual(restoredBeforePreferences,beforePreferencesUpdate);
+const restoredBeforeMaintenance=structuredClone(restoredBeforePreferences);
+for(const change of [...maintenanceUpdate.changes].reverse()){
+ let parent=restoredBeforeMaintenance;for(const key of change.path.slice(0,-1))parent=parent[key];
+ const key=change.path.at(-1);assert.deepStrictEqual(parent[key],change.value);
+ if(change.existedBefore)parent[key]=change.before;else if(Array.isArray(parent))parent.splice(key,1);else delete parent[key];
+}
+assert.deepStrictEqual(restoredBeforeMaintenance,beforeMaintenanceUpdate);
+const restoredBeforePreflight=structuredClone(restoredBeforeMaintenance);
 for(const change of [...preflightFixes.changes].reverse()){
  let parent=restoredBeforePreflight;for(const key of change.path.slice(0,-1))parent=parent[key];
  const key=change.path.at(-1);assert.deepStrictEqual(parent[key],change.value);
@@ -75,7 +93,7 @@ const ownerConfirmation=JSON.parse(await read('docs/audits/user-confirmations-20
 const overallPublicationReview=JSON.parse(await read('docs/audits/overall-publications-review-2026-10-30.json'));
 const ownerConfirmed=(p,field)=>ownerConfirmation.changes.some(c=>c.id===p.id&&c.field===field&&JSON.stringify(c.value)===JSON.stringify(p[field]));
 const corrected=(p,field)=>Boolean(p.verification?.appliedCorrections?.some(c=>c.field===field&&(c.evidenceUrls?.length||c.evidenceUrl||ownerConfirmed(p,field))));
-const expectedPatentCount=25+ownerConfirmation.additions.filter(a=>a.collection==='patents').length;
+const expectedPatentCount=25+ownerConfirmation.additions.filter(a=>a.collection==='patents').length+maintenanceUpdate.additions.filter(a=>a.collection==='patents').length;
 const expectedPublicationCount=49+publicationAudit.confirmedMissing.length;
 let checks=0;
 const check=(ok,label)=>{assert.ok(ok,label);checks++;};
@@ -150,21 +168,21 @@ check(data.projects.find(p=>p.id==='project-03').statusOriginal==='结题','Comp
 check(data.projects.find(p=>p.id==='project-07').title.zh==='产教融合促进研究生课程教学改革研究和实践','Previously missing project title filled from source');
 for(const p of data.projects){
   check(norm(p.currentCitation).includes(norm(p.title.zh.replace('（具体题目未列）',''))),'Project title from source '+p.id);
-  if(p.number)check(norm(p.currentCitation).includes(norm(p.number)),'Project number from source '+p.id);
+  if(p.number)check(norm(p.currentCitation).includes(norm(p.number))||corrected(p,'number'),'Project number from source or confirmed correction '+p.id);
   if(p.amount)check(norm(p.currentCitation).includes(norm(p.amount)),'Project amount from source '+p.id);
 }
 const patentKey=s=>s.toUpperCase().replace(/^CN\s*/,'').replace(/\s/g,'').replace(/[ABU]$/,'');
 check(new Set(data.patents.map(p=>patentKey(p.number))).size===expectedPatentCount,'No duplicate patent family identifier');
 check(new Set(data.patents.map(p=>norm(p.title.zh))).size===expectedPatentCount,'No duplicate patent title');
 const types=Object.fromEntries(['granted-invention','utility-model','pending'].map(type=>[type,data.patents.filter(p=>p.type===type).length]));
-check(JSON.stringify(Object.values(types))==='[15,2,10]','Confirmed patent categories15 / 2 / 10');
+check(JSON.stringify(Object.values(types))==='[16,2,10]','Updated patent categories16 / 2 / 10');
 data.patents.forEach(p=>{
   if(p.cvNumber){
     check(norm(p.currentCitation).includes(norm(p.title.zh)),'Patent title from source '+p.id);
     check(norm(p.currentCitation).includes(norm(p.inventors)),'Patent inventor order '+p.id);
     check(norm(p.currentCitation).includes(norm(p.number)),'Patent original number retained '+p.id);
   }else{
-    check(p.source.kind==='owner-confirmed-external-record'&&ownerConfirmation.additions.some(a=>a.id===p.id&&a.number===p.number),'New patent explicitly confirmed by owner '+p.id);
+    check((['owner-confirmed-external-record','owner-authorized-external-record'].includes(p.source.kind))&&[...ownerConfirmation.additions,...maintenanceUpdate.additions].some(a=>a.id===p.id&&a.number===p.number),'New patent explicitly confirmed by owner '+p.id);
     check(p.stage==='substantive-examination'&&p.type==='pending'&&p.source.urls.length>0&&p.stageEvidence.eventCode==='SE01','New A record retains application type with evidenced examination event '+p.id);
   }
   if(p.grantPublicationNumber)check(corrected(p,'grantPublicationNumber')&&corrected(p,'grantPublicationDate'),'Grant number and date retain document or owner evidence '+p.id);
@@ -180,7 +198,7 @@ check(data.meta.title.en==='Senior Engineer','Senior Engineer title');
 check(data.meta.faculty.zh==='智能技术学部'&&data.appointments[0].department.zh==='智能技术学部','Current faculty in profile and employment');
 check(data.appointments[0].departmentHistory[0].department.zh==='计算机学院'&&data.appointments[0].departmentTransition.date==='2024-07','Historical school and July2024 merger preserved');
 check(data.standards.length===2&&data.standards.every(s=>s.currentValidityVerified===false&&s.dateKind==='unspecified'),'Two historical standards, no current validity assumption');
-check(data.academicAppointments.length===7,'Seven academic appointments');
+check(data.academicAppointments.length===8,'Eight academic appointments');
 check(data.reviewing.journals.length===22&&data.reviewing.conferences.length===1,'Review services represented');
 check(data.education.length===3,'Three education records');
 const selected=data.publications.filter(p=>p.featured);
@@ -209,14 +227,58 @@ check(find('publications',{q:'脑出血'}).length>=1,'Chinese paper search');
 check(find('publications',{year:'unknown'}).length===publicPublications.filter(p=>!p.year).length,'Unknown year filter');
 check(find('patents',{type:'pending'}).length===10,'Ten pending records filter');
 check(find('patents',{type:'utility-model'}).length===2,'Two utility models filter');
-check(find('patents',{type:'granted-invention'}).length===15,'Fifteen invention grants filter');
+check(find('patents',{type:'granted-invention'}).length===16,'Sixteen invention grants filter');
 check(find('patents',{q:'CN112561972B',type:'granted-invention'}).length===1,'Transitioned grant number search');
 check(find('patents',{q:'CN112561972A',type:'pending'}).length===0,'Historical application not a current extra pending record');
-check(find('patents',{q:'神经纤维',type:'pending'}).length===1,'New patent search');
+check(find('patents',{q:'神经纤维',type:'granted-invention'}).length===1,'Updated nerve fiber grant search');
 check(find('patents',{q:'not-found-987654'}).length===0,'Empty search');
 for(const file of ['assets/js/site.js','assets/js/filters.js']){new vm.Script(await read(file),{filename:file});checks++;}
 const pages=['index.html','publications.html','projects.html','patents.html','about.html'];
 const htmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(file)])));
+const maintenanceHtmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(maintenanceUpdate.backup+'/'+file)])));
+const preferenceHtmls=Object.fromEntries(await Promise.all(pages.map(async file=>[file,await read(preferenceUpdate.backup+'/'+file)])));
+assert.deepStrictEqual(data.publications,beforeMaintenanceUpdate.publications);checks++;
+check(data.preprints.length===2&&new Set(data.preprints.map(p=>p.id)).size===2,'Two independent preprint records');
+check(data.meta.contentCounts.publications===52&&data.meta.contentCounts.preprints===2,'Formal publication count excludes preprints');
+assert.deepStrictEqual(data.preprints,beforePreferencesUpdate.preprints);checks++;
+check(data.preprintDisplay.visible===false,'Owner-selected preprint visibility');
+for(const p of data.preprints){
+ check(p.status==='preprint'&&p.countedAsFormal===false&&p.source.urls.length===2,'Archived preprint metadata retained '+p.id);
+ check(!data.publications.some(article=>article.doi===p.doi),'Preprints excluded from formal records '+p.id);
+ for(const html of Object.values(htmls))check(!html.includes(p.doi)&&!html.includes(p.title)&&!html.includes('data-preprint-ref'),'Hidden preprints omitted from generated HTML '+p.id);
+}
+check(!htmls['publications.html'].includes('id="preprints"'),'Hidden preprint section omitted');
+const withoutProfileRole=html=>html.replace(/<p class="profile-role">[\s\S]*?<\/p>/,'');
+check(withoutProfileRole(htmls['index.html'])===withoutProfileRole(preferenceHtmls['index.html']),'Homepage refinement limited to supervisor role');
+check(htmls['index.html'].includes('硕士生导师')&&htmls['index.html'].includes('Master&#39;s Supervisor'),'Bilingual homepage supervisor role');
+check(data.projects.every(p=>['已结题','在研'].includes(p.status)),'Consistent canonical project statuses');
+check(data.projects.filter(p=>p.status==='已结题').length===20&&data.projects.filter(p=>p.status==='在研').length===3,'20 completed and3 ongoing projects');
+const standingMemberIndex=data.academicAppointments.findIndex(item=>item.zh==='上海市生物医学工程学会介入医学工程专业委员会常务委员');
+const biomedicalMemberIndex=data.academicAppointments.findIndex(item=>item.zh==='上海市生物医学工程学会生物医学信息专业委员会委员');
+check(standingMemberIndex>=0&&standingMemberIndex+1===biomedicalMemberIndex,'Standing committee membership immediately precedes previous Shanghai membership');
+const confirmedBase=data.projects.find(p=>p.id==='project-21');
+check(confirmedBase.number==='GC-202504'&&corrected(confirmedBase,'number')&&htmls['projects.html'].includes('GC-202504'),'Owner-confirmed base number rendered');
+check(!data.publications.some(p=>p.doi==='10.12677/ces.2026.144264'),'Declined teaching paper remains excluded');
+check(!data.projects.some(p=>['YJG2025003','YWK2024016','ZN2025001'].includes(p.number)),'Declined teaching project additions remain excluded');
+const withoutPatentStats=html=>html.replace(/<dl class="patent-stats">[\s\S]*?<\/dl>/,'');
+check(withoutPatentStats(preferenceHtmls['index.html'])===withoutPatentStats(maintenanceHtmls['index.html']),'Homepage changes limited to existing patent statistics');
+check(maintenanceUpdate.completedProjectIds.slice().sort().join(',')==='project-02,project-15,project-16,project-23','Four elapsed projects updated by owner policy');
+for(const p of beforePreferencesUpdate.projects){
+ const previous=beforeMaintenanceUpdate.projects.find(old=>old.id===p.id);
+ if(maintenanceUpdate.completedProjectIds.includes(p.id)){
+  check(p.status==='已结题'&&p.statusOriginal===previous.statusOriginal&&p.completionBasis.kind==='owner-instruction-based-on-planned-period','Owner-directed completion with original status retained '+p.id);
+ }else{assert.deepStrictEqual(p,previous);checks++;}
+}
+const latestGrant=data.patents.find(p=>p.id==='patent-19');
+check(latestGrant.number==='CN120912778A'&&latestGrant.grantPublicationNumber==='CN120912778B'&&latestGrant.grantPublicationDate==='2026-11-06'&&latestGrant.stage==='granted','Grant updated with original A record retained');
+check(latestGrant.stageEvidence.eventCode==='GR01'&&latestGrant.currentLegalStatusVerified===false,'Grant event scope retained');
+const latestApplication=data.patents.find(p=>p.id==='patent-28');
+check(latestApplication.number==='CN122929199A'&&latestApplication.applicationDate==='2026-07-28'&&latestApplication.date==='2026-10-16'&&latestApplication.stageEvidence.eventDate==='2026-11-03','New retinal patent bibliographic fields');
+check(latestApplication.type==='pending'&&latestApplication.stage==='substantive-examination'&&latestApplication.currentLegalStatusVerified===false,'New A record remains an application');
+for(const p of data.patents.filter(p=>!['patent-19','patent-28'].includes(p.id))){assert.deepStrictEqual(p,beforeMaintenanceUpdate.patents.find(old=>old.id===p.id));checks++;}
+check(data.meta.supervisionRole.zh==='硕士生导师'&&data.meta.title.en==='Senior Engineer','Supervisor role distinct from Senior Engineer title');
+check(htmls['about.html'].includes('硕士生导师')&&htmls['about.html'].includes('Master&#39;s Supervisor'),'Bilingual supervisor role rendered');
+check(data.academicAppointments.some(item=>item.zh==='上海市生物医学工程学会介入医学工程专业委员会常务委员')&&htmls['about.html'].includes('Standing Committee Member, Committee on Interventional Medical Engineering'),'New standing committee membership rendered');
 let localLinks=0;
 const externalURLs=new Set();
 for(const [file,html] of Object.entries(htmls)){
@@ -251,7 +313,7 @@ for(const [key,file,expected] of [['publications','publications.html',publicPubl
 check((htmls['index.html'].match(/data-publication-ref=/g)||[]).length===8,'Eight home papers');
 check((htmls['index.html'].match(/class="project compact"/g)||[]).length===8,'Eight home projects retained across three categories');
 const stats=htmls['index.html'].match(/<dl class="patent-stats">([\s\S]*?)<\/dl>/)[1];
-check(JSON.stringify([...stats.matchAll(/<span class="stat-value">(\d+)<\/span>/g)].map(m=>Number(m[1])))==='[27,15,2,10]','Home patent statistics');
+check(JSON.stringify([...stats.matchAll(/<span class="stat-value">(\d+)<\/span>/g)].map(m=>Number(m[1])))==='[28,16,2,10]','Home patent statistics');
 check(!/<article class="patent"/.test(htmls['about.html']),'Patents independent from CV');
 check(!htmls['about.html'].includes('02134632.1'),'No patent record mixed into work history');
 for(const html of Object.values(htmls)) {
@@ -279,12 +341,12 @@ for(const p of data.patents.filter(p=>p.grantPublicationDate))check(p.year===Num
 check(data.publications.find(p=>p.id==='pub-48').pages==='274–280'&&!data.publications.find(p=>p.id==='pub-48').displayPages&&ownerConfirmed(data.publications.find(p=>p.id==='pub-48'),'pages'),'Owner-confirmed complete pagination displayed');
 check(data.patents.every(p=>!p.dateVisibility),'Confirmed patent dates now visible');
 for(const change of ownerConfirmation.changes){
- const record=data[change.collection].find(p=>p.id===change.id);
+ const record=beforeMaintenanceUpdate[change.collection].find(p=>p.id===change.id);
  check(JSON.stringify(record[change.field])===JSON.stringify(change.value),'Owner confirmation applied '+change.id+' '+change.field);
 }
 check(find('patents',{q:'CN116999187B',type:'granted-invention',year:'2026'}).length===1,'Updated B number searchable with grant and year filters');
 check(find('patents',{q:'CN116999187A',type:'pending'}).length===0,'Former A entry not duplicated among applications');
-check(find('patents',{stage:'substantive-examination',year:'2026',type:'pending'}).length===2,'Two added A applications searchable by examination stage');
+check(find('patents',{stage:'substantive-examination',year:'2026',type:'pending'}).length===3,'Three added A applications searchable by examination stage');
 const fundingRow=id=>htmls['projects.html'].match(new RegExp('<article class="project" id="'+id+'">([\\s\\S]*?)</article>'))?.[1];
 check(data.projectDisplay.minimumFundingWan===5,'Owner funding display threshold');
 check(fundingRow('project-14')?.includes('5万元'),'Exactly5万元 retained');
@@ -296,6 +358,9 @@ for(const entry of originalManifest.files){const bytes=await fs.readFile(path.jo
 const legacyCVExists=await fs.access(path.join(root,'cv-cao.tex')).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;});
 check(!legacyCVExists,'Legacy LaTeX root copy removed; original retained in the hashed local backup');
 const css=await read('assets/css/site.css'),oldCSS=await read('backups/pre-cv-2026-update/assets/css/site.css');
+const preprintRoleCSS='.preprint .author-roles{white-space:nowrap}\n';
+const historicalCSS=css.replace(preprintRoleCSS,'');
+check(css.includes(preprintRoleCSS)&&historicalCSS===await read(maintenanceUpdate.backup+'/assets/css/site.css'),'Only preprint role wrapping changes shared CSS');
 const researchOverviewCSS='.research-overview{font-size:16px;font-weight:650;line-height:1.5;color:var(--accent);margin:0 0 7px;overflow-wrap:anywhere}\n';
 const copyBefore=JSON.parse(await read('backups/pre-public-copy-refinement/data/site.json'));
 for(const key of ['publications','projects','patents']){
@@ -370,7 +435,7 @@ check(await read('assets/js/site.js')===await read(originalTitleBackup+'assets/j
 const secondaryTitlePattern=/<p class="original-title" data-english-only lang="zh-CN">[\s\S]*?<\/p>/g;
 const patentArticlePattern=/<article class="patent"[\s\S]*?<\/article>/g;
 const normalizePatentOrder=html=>html.replace(patentArticlePattern,'')+[...html.matchAll(patentArticlePattern)].map(m=>m[0]).sort().join('');
-const originalTitleCounts={publications:publicPublications.filter(p=>p.publicationLanguage==='zh').length,projects:data.projects.filter(p=>p.titleStatus!=='not-supplied').length,patents:27};
+const originalTitleCounts={publications:publicPublications.filter(p=>p.publicationLanguage==='zh').length,projects:data.projects.filter(p=>p.titleStatus!=='not-supplied').length,patents:expectedPatentCount};
 for(const [key,count] of Object.entries(originalTitleCounts)){
  const file=key+'.html',html=htmls[file];
  check((html.match(secondaryTitlePattern)||[]).length===count,'Chinese original title count '+key);
@@ -386,7 +451,7 @@ for(const [key,count] of Object.entries(originalTitleCounts)){
 }
 check(!htmls['index.html'].includes('original-title'),'Homepage has no additional Chinese title rows');
 const addedOriginalTitleCSS='.original-title{font-size:12px;line-height:1.6;color:var(--muted);margin:1px 0 3px;overflow-wrap:anywhere}\nhtml[lang="zh-CN"] [data-english-only]{display:none}\n';
-check(css.replace(researchOverviewCSS,'').replace(addedOriginalTitleCSS,'').replace('.site-footer>div>span{display:block}','.site-footer span{display:block}')===await read(originalTitleBackup+'assets/css/site.css'),'Only overview, secondary-title CSS and corrected mobile footer selector added');
+check(historicalCSS.replace(researchOverviewCSS,'').replace(addedOriginalTitleCSS,'').replace('.site-footer>div>span{display:block}','.site-footer span{display:block}')===await read(originalTitleBackup+'assets/css/site.css'),'Only overview, secondary-title CSS and corrected mobile footer selector added');
 const originalTitleManifest=JSON.parse(await read(originalTitleBackup+'manifest.json'));
 for(const entry of originalTitleManifest.files){const bytes=await fs.readFile(path.join(root,originalTitleBackup,entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Original-title backup hash '+entry.path);}
 
@@ -405,14 +470,14 @@ for(let i=1;i<displayedPatents.length;i++){
  check(da>=db,'Patent announcement/publication date descending '+b.id);
  if(da===db)check(data.patents.indexOf(a)<data.patents.indexOf(b),'Stable patent order on equal keys '+b.id);
 }
-check(displayedPatents.slice(0,3).map(p=>p.id).join(',')==='patent-14,patent-26,patent-27','2026 grant before applications, application dates descending');
+check(displayedPatents.slice(0,3).map(p=>p.id).join(',')==='patent-19,patent-14,patent-28','2026 grants before applications, announcement dates descending');
 const patentOrderManifest=JSON.parse(await read(patentOrderBackup+'manifest.json'));
 for(const entry of patentOrderManifest.files){const bytes=await fs.readFile(path.join(root,patentOrderBackup,entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Patent order backup hash '+entry.path);}
 
 const overallReviewBackup='backups/pre-overall-review-2026-10-30/';
 assert.deepStrictEqual(restoredBeforeUpdate,JSON.parse(await read(overallReviewBackup+'data/site.json')));checks++;
 check(await read('assets/js/site.js')===await read(overallReviewBackup+'assets/js/site.js'),'Shared UI script unchanged');
-check(css.replace(researchOverviewCSS,'').replace('.site-footer>div>span{display:block}','.site-footer span{display:block}')===await read(overallReviewBackup+'assets/css/site.css'),'Only overview CSS and mobile footer selector changed after overall review');
+check(historicalCSS.replace(researchOverviewCSS,'').replace('.site-footer>div>span{display:block}','.site-footer span{display:block}')===await read(overallReviewBackup+'assets/css/site.css'),'Only overview CSS and mobile footer selector changed after overall review');
 const overallManifest=JSON.parse(await read(overallReviewBackup+'manifest.json'));
 for(const entry of overallManifest.files){const bytes=await fs.readFile(path.join(root,overallReviewBackup,entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Overall review backup hash '+entry.path);}
 check(overallPublicationReview.summary.reviewedRecords===data.publications.length,'Overall publication review covers all current records');
@@ -464,7 +529,7 @@ check(find('publications',{q:domestic36.doi,year:'2021'}).map(p=>p.id).join(',')
 const domesticManifest=JSON.parse(await read(domesticUpdate.backup+'/manifest.json'));
 for(const entry of domesticManifest.files){const bytes=await fs.readFile(path.join(root,domesticUpdate.backup,entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Domestic-update backup hash '+entry.path);}
 for(const p of data.projects){
- const current=recordHTML(htmls['projects.html'],'project',p.id);
+ const current=recordHTML(maintenanceHtmls['projects.html'],'project',p.id);
  let previous=recordHTML(await read(displayUpdate.backup+'/projects.html'),'project',p.id);
  if(p.titleStatus==='not-supplied'){
   previous=previous.replace(/<h3>[\s\S]*?<\/h3>/,'').replace(secondaryTitlePattern,'');
@@ -473,8 +538,8 @@ for(const p of data.projects){
  check(restoreFoundationName(current,'projects')===previous,'Known project information retained outside confirmed foundation label '+p.id);
 }
 const normalizeStage=html=>html.replace(/ data-stage="[^"]+"/,'').replace(/<span class="tag [^"]+"><span data-en="[^"]*" data-zh="[^"]*">[^<]*<\/span><\/span>/,'');
-for(const p of data.patents){
- const current=recordHTML(htmls['patents.html'],'patent',p.id),previous=recordHTML(await read(displayUpdate.backup+'/patents.html'),'patent',p.id);
+for(const p of beforeMaintenanceUpdate.patents){
+ const current=recordHTML(maintenanceHtmls['patents.html'],'patent',p.id),previous=recordHTML(await read(displayUpdate.backup+'/patents.html'),'patent',p.id);
  check(['patent-26','patent-27'].includes(p.id)?normalizeStage(current)===normalizeStage(previous):current===previous,'Patent unchanged except logged examination stage '+p.id);
 }
 for(const p of data.patents.filter(p=>['patent-26','patent-27'].includes(p.id)))check(p.stage==='substantive-examination'&&p.type==='pending'&&p.stageEvidence.eventCode==='SE01'&&p.currentLegalStatusVerified===false,'Third-party stage evidence does not imply authorization or official current validity '+p.id);
@@ -484,11 +549,11 @@ for(const s of data.standards){
 }
 check(!/standard-record|Industry standards contributions|行业标准参与/.test(htmls['about.html']),'Historical standards section hidden in both languages');
 const stripStandards=html=>html.replace(/<section class="about-section"><h2><span data-en="Industry standards contributions" data-zh="行业标准参与">[\s\S]*?<\/section>/g,'');
-check(stripStandards(restoreDirectionCopy(htmls['about.html']))===stripStandards(await read(displayUpdate.backup+'/about.html')),'CV unchanged outside hidden standards section and direction metadata');
+check(stripStandards(restoreDirectionCopy(maintenanceHtmls['about.html']))===stripStandards(await read(displayUpdate.backup+'/about.html')),'CV unchanged outside hidden standards section and direction metadata');
 const stripPublicationListLink=html=>html.replace(/<a data-local href="publications.html" class="text-link">[\s\S]*?<\/a>/,'');
 const stripHomeProjectColumns=html=>html.replace(/<div class="project-columns">[\s\S]*?<\/div>/,'');
 const normalizeHomePaperOrder=html=>html.replace(/<div class="selected-grid">([\s\S]*?)<\/div>/,(_,cards)=>'<div class="selected-grid">'+[...cards.matchAll(/<article class="publication compact"[\s\S]*?<\/article>/g)].map(m=>m[0]).sort().join('')+'</div>');
-check(normalizeHomePaperOrder(stripHomeProjectColumns(stripPublicationListLink(restoreFoundationName(restoreDirectionCopy(htmls['index.html']),'home'))))===normalizeHomePaperOrder(stripHomeProjectColumns(stripPublicationListLink(await read(displayUpdate.backup+'/index.html')))),'Homepage unchanged outside known direction copy, publication order, link and project grouping updates');
+check(normalizeHomePaperOrder(stripHomeProjectColumns(stripPublicationListLink(restoreFoundationName(restoreDirectionCopy(maintenanceHtmls['index.html']),'home'))))===normalizeHomePaperOrder(stripHomeProjectColumns(stripPublicationListLink(await read(displayUpdate.backup+'/index.html')))),'Homepage unchanged outside known direction copy, publication order, link and project grouping updates');
 const homePaperOrder=[...htmls['index.html'].matchAll(/data-publication-ref="([^"]+)"/g)].map(m=>data.publications.find(p=>p.id===m[1]));
 for(let i=1;i<homePaperOrder.length;i++){
  const previous=homePaperOrder[i-1],current=homePaperOrder[i];
@@ -497,7 +562,7 @@ for(let i=1;i<homePaperOrder.length;i++){
 }
 const homeGroupingBackup='backups/pre-home-project-groups-2026-10-30/';
 assert.deepStrictEqual(restoredBeforeDirectionCopy,JSON.parse(await read(homeGroupingBackup+'data/site.json')));checks++;
-check(restoreDirectionCopy(restoreProjectCategoryLabel(htmls['projects.html']))===await read(homeGroupingBackup+'projects.html'),'Projects detail content unchanged outside confirmed category label and direction metadata');
+check(restoreDirectionCopy(restoreProjectCategoryLabel(maintenanceHtmls['projects.html']))===await read(homeGroupingBackup+'projects.html'),'Projects detail content unchanged outside confirmed category label and direction metadata');
 const beforeHomeGrouping=await read(homeGroupingBackup+'index.html');
 const compactProjectRow=(html,id)=>html.match(new RegExp('<article class="project compact" id="featured-'+id+'"[\\s\\S]*?</article>'))?.[0];
 for(const p of data.projects.filter(p=>p.featured))check(compactProjectRow(htmls['index.html'],p.id)===compactProjectRow(beforeHomeGrouping,p.id),'Featured project content retained '+p.id);
@@ -514,6 +579,6 @@ const currentUpdateManifest=JSON.parse(await read(displayUpdate.backup+'/manifes
 for(const entry of currentUpdateManifest.files){const bytes=await fs.readFile(path.join(root,displayUpdate.backup,entry.path));check(crypto.createHash('sha256').update(bytes).digest('hex')===entry.sha256,'Display update backup hash '+entry.path);}
 
 const remainingOriginalSourceGaps=overallPublicationReview.summary.stillMissingOriginalRecordIds.filter(id=>id!=='pub-36');
-const result={status:'PASS',checks,source:{path:data.meta.primarySource.path,sha256:data.meta.primarySource.sha256},records:{publications:data.publications.length,projects:23,patents:expectedPatentCount},englishDetailChineseOriginalTitles:originalTitleCounts,displayedPublications:publicPublications.length,hiddenPublications:data.publications.length-publicPublications.length,rawSourceRecordsRetained:true,displayPolicy:data.publicationDisplay,projectCategories:projectCounts,patentLinks:{records:27,exactDocumentPDFs:22},emailProtection:'Click-to-reveal and copy; original addresses preserved in excluded local archives. Public repository source is not private.',externalAudit:{publications:{cvRecords:49,previousAuditIndependentBibliographicMatches:39,newPubMedIndexMatches:overallPublicationReview.summary.newlyIdentifiedInPubMed,originalJournalRecordsStillNotRetrieved:remainingOriginalSourceGaps.length,publicOriginalSourceGaps:remainingOriginalSourceGaps.filter(id=>publicPublications.some(p=>p.id===id)).length,domesticJournalUpdate:{appliedRecords:['pub-36','pub-38'],publisherMetadataConfirmed:['pub-36'],institutionallyCorroborated:['pub-38'],remainingOriginalSourceGapIds:remainingOriginalSourceGaps,audit:'docs/audits/domestic-journals-review-2026-10-30.md'},withPartialOrInstitutionalSupport:4,addedFormalRecords:3,scope:'Seven original journal records remain unretrieved, five publicly displayed. Four public records have partial catalogue, citing-paper or institutional support; this is not complete field verification. Historical review counts remain in the original audits.'},patents:{originalPublicationFrontPages:23,currentOfficialLegalStatusesConfirmed:0,ownerConfirmedPatentAdditions:2,ownerConfirmedGrantTransition:1}},patentTypes:types,localLinkReferences:localLinks,externalURLs:externalURLs.size,legacyRecordsRetained:{publications:29,projects:18,patents:18},home:{publications:8,projectGroups:{funded:data.projects.filter(p=>p.featured&&['funded','institutional'].includes(p.category)).length,industry:data.projects.filter(p=>p.featured&&p.category==='industry').length},projectSourceCategories:Object.fromEntries(Object.keys(data.projectCategories).map(key=>[key,data.projects.filter(p=>p.featured&&p.category===key).length]))},browserQA:'Actual browser interaction and pixel layout are not verified by this script.',externalVerification:'See docs/audits for per-field publisher/registry and patent-document verification. Seven original journal records still have source gaps, five of them publicly displayed, and current official patent legal statuses remain unconfirmed. IEEE conference naming, official standard dates and the two third-party SE01 events have been applied through the display-update ledger. Other field-specific source questions retain their original evidence boundaries. Quartiles are not asserted.'};
+const result={status:'PASS',checks,source:{path:data.meta.primarySource.path,sha256:data.meta.primarySource.sha256},records:{publications:data.publications.length,projects:23,patents:expectedPatentCount},englishDetailChineseOriginalTitles:originalTitleCounts,displayedPublications:publicPublications.length,hiddenPublications:data.publications.length-publicPublications.length,rawSourceRecordsRetained:true,displayPolicy:data.publicationDisplay,projectCategories:projectCounts,patentLinks:{records:expectedPatentCount,exactDocumentPDFs:22},preprints:{records:data.preprints.length,visible:data.preprintDisplay.visible,countedAsFormal:false},maintenanceUpdate:{date:maintenanceUpdate.date,completedProjects:maintenanceUpdate.completedProjectIds,addedPatents:maintenanceUpdate.additions},emailProtection:'Click-to-reveal and copy; original addresses preserved in excluded local archives. Public repository source is not private.',externalAudit:{publications:{cvRecords:49,previousAuditIndependentBibliographicMatches:39,newPubMedIndexMatches:overallPublicationReview.summary.newlyIdentifiedInPubMed,originalJournalRecordsStillNotRetrieved:remainingOriginalSourceGaps.length,publicOriginalSourceGaps:remainingOriginalSourceGaps.filter(id=>publicPublications.some(p=>p.id===id)).length,domesticJournalUpdate:{appliedRecords:['pub-36','pub-38'],publisherMetadataConfirmed:['pub-36'],institutionallyCorroborated:['pub-38'],remainingOriginalSourceGapIds:remainingOriginalSourceGaps,audit:'docs/audits/domestic-journals-review-2026-10-30.md'},withPartialOrInstitutionalSupport:4,addedFormalRecords:3,scope:'Seven original journal records remain unretrieved, five publicly displayed. Four public records have partial catalogue, citing-paper or institutional support; this is not complete field verification. Historical review counts remain in the original audits.'},patents:{originalPublicationFrontPages:23,currentOfficialLegalStatusesConfirmed:0,ownerConfirmedPatentAdditions:2,ownerConfirmedGrantTransition:1}},patentTypes:types,localLinkReferences:localLinks,externalURLs:externalURLs.size,legacyRecordsRetained:{publications:29,projects:18,patents:18},home:{publications:8,projectGroups:{funded:data.projects.filter(p=>p.featured&&['funded','institutional'].includes(p.category)).length,industry:data.projects.filter(p=>p.featured&&p.category==='industry').length},projectSourceCategories:Object.fromEntries(Object.keys(data.projectCategories).map(key=>[key,data.projects.filter(p=>p.featured&&p.category===key).length]))},browserQA:'Actual browser interaction and pixel layout are not verified by this script.',externalVerification:'See docs/audits for per-field publisher/registry and patent-document verification. Seven original journal records still have source gaps, five of them publicly displayed, and current official patent legal statuses remain unconfirmed. IEEE conference naming, official standard dates and the two third-party SE01 events have been applied through the display-update ledger. Other field-specific source questions retain their original evidence boundaries. Quartiles are not asserted.'};
 await fs.writeFile(path.join(root,'docs/verification.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

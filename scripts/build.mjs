@@ -49,6 +49,25 @@ function publication(p, compact = false) {
     '<h3>' + title + '</h3>' + originalChineseTitle(p.title,p.titleI18n?.en) + '<p class="authors">' + authorText(p.authors) + (roles.length ? ' <span class="author-roles">' + roles.map(role=>bi(...authorRoleNames[role])).join(' · ') + '</span>' : '') + '</p>' +
     '<p class="record-meta">' + esc(details) + (doiLink ? ' · ' + doiLink : '') + '</p></article>';
 }
+function preprint(p) {
+  const roles = (p.authorRoles || []).filter(role => role !== 'co-author');
+  const authorRole = roles.length ? ' <span class="author-roles">' + roles.map(role => bi(...authorRoleNames[role])).join(' · ') + '</span>' : '';
+  return '<article class="publication preprint" id="' + esc(p.id) + '" data-preprint-ref="' + esc(p.id) + '">' +
+    '<h3>' + external(p.url, esc(p.title)) + '</h3>' +
+    '<p class="authors">' + authorText(p.authors) + authorRole + '</p>' +
+    '<p class="record-meta"><span class="tag">' + bi('Preprint', '预印本') + '</span><span>' + esc(p.venue) + '</span>' +
+    '<span>' + bi('Posted ', '发布于 ') + esc(p.postedDate) + '</span><span>' + external('https://doi.org/' + p.doi, 'DOI: ' + esc(p.doi)) + '</span></p></article>';
+}
+function preprintsSection() {
+  if (data.preprintDisplay?.visible === false) return '';
+  const records = [...(data.preprints || [])].sort((a, b) => b.postedDate.localeCompare(a.postedDate));
+  if (!records.length) return '';
+  const heading = sectionTitle('Preprints', '预印本')
+    .replace('<h2>', '<h2 id="preprints-title">')
+    .replace('</h2>', ' <span class="page-count">' + records.length + '</span></h2>');
+  return '<section id="preprints" class="preprints-section" aria-labelledby="preprints-title">' +
+    heading + '<div class="preprint-list">' + records.map(preprint).join('') + '</div></section>';
+}
 const statusEn = {'在研':'Ongoing','结题':'Completed','已结题':'Completed'};
 function visibleProjectFunding(p) {
   const amount = String(p.amount || '').replace(/[,\s]/g,'');
@@ -58,7 +77,8 @@ function visibleProjectFunding(p) {
   return value !== null && value >= (data.projectDisplay?.minimumFundingWan ?? 5) ? p.amount : '';
 }
 function project(p, compact = false) {
-  const status = p.status ?? p.statusOriginal;
+  const recordedStatus = p.status ?? p.statusOriginal;
+  const status = recordedStatus === '结题' ? '已结题' : recordedStatus;
   const funding = visibleProjectFunding(p);
   if (compact) {
     const years = p.period.match(/\d{4}/g) || [];
@@ -115,7 +135,7 @@ function home() {
     [data.patents.filter(p => p.type === 'pending').length,'Applications','申请中']
   ];
   return '<section class="profile" aria-labelledby="profile-name"><div class="profile-nameblock"><h1 id="profile-name">' + tr(data.meta.name) + '<span class="degree">Ph.D.</span></h1></div>' +
-    '<div class="profile-details"><div class="profile-affiliation"><p class="profile-role">' + tr(data.meta.title) + '</p><p class="profile-school">' + tr(data.meta.affiliation) + '</p><p class="profile-faculty">' + tr(data.meta.faculty) + '</p></div><div class="contact-links">' +
+    '<div class="profile-details"><div class="profile-affiliation"><p class="profile-role">' + tr(data.meta.title) + ' · ' + tr(data.meta.supervisionRole) + '</p><p class="profile-school">' + tr(data.meta.affiliation) + '</p><p class="profile-faculty">' + tr(data.meta.faculty) + '</p></div><div class="contact-links">' +
     emailContacts() + local('about.html',bi('About & CV','个人履历') + ' <span aria-hidden="true">↗</span>') + '</div></div>' +
     '<img class="portrait" src="assets/images/portrait.jpg" width="104" height="104" alt="Guogang Cao" data-en-alt="Portrait of Guogang Cao" data-zh-alt="曹国刚照片" fetchpriority="high"></section>' +
     '<section class="research" aria-labelledby="research-title"><h2 id="research-title" class="research-overview">' + bi('Research focus: ','研究方向：') + tr(data.home.researchFocus) + '</h2><div class="direction-grid">' +
@@ -133,7 +153,7 @@ function publicationsPage() {
   return '<header class="page-heading"><p class="eyebrow">' + bi('Research output','研究成果') + '</p><h1>' + bi('Publications','论文成果') + '<span class="page-count">' + publicPublications.length + '</span></h1><p>' + bi('Journal articles and conference papers, grouped by publication year.','期刊论文与会议论文，按发表年份分组。') + '</p></header>' +
     filters('publications',publicPublications) +
     '<div class="record-groups">' + years.map(y => '<section class="year-group" data-group><h2 class="year-heading">' + (y ?? bi('Other publications','其他论文')) + '</h2><div>' + publicPublications.filter(p => p.year === y).sort(publicationOrder).map(p => publication(p)).join('') + '</div></section>').join('') + '</div>' +
-    '<p class="empty-state" data-empty hidden>' + bi('No matching publications. Try another keyword or reset the filters.','没有匹配的论文。请尝试其他关键词或重置筛选。') + '</p>';
+    '<p class="empty-state" data-empty hidden>' + bi('No matching publications. Try another keyword or reset the filters.','没有匹配的论文。请尝试其他关键词或重置筛选。') + '</p>' + preprintsSection();
 }
 function projectsPage() {
   return '<header class="page-heading"><p class="eyebrow">' + bi('Research & development','科研与研发') + '</p><h1>' + bi('Projects','科研项目') + '<span class="page-count">' + data.projects.length + '</span></h1><p>' + bi('Research funding, industry-sponsored R&D and university projects.','科研基金、横向研发项目与校内项目。') + '</p></header>' +
@@ -153,7 +173,7 @@ function aboutPage() {
     data.appointments.map(e => '<div><dt>' + tr(e.period) + '</dt><dd><h3>' + tr(e.institution) + '</h3><p>' + tr(e.role) + ' · ' + tr(e.department) + '</p>' + (e.departmentTransition ? '<p class="department-history">' + tr(e.departmentTransition.description) + '</p>' : '') + '<p class="cv-detail">' + tr(e.summary) + '</p></dd></div>').join('') + '</dl></section>';
   const education = '<section class="about-section" id="education"><h2>' + bi('Education','教育背景') + '</h2><dl class="timeline">' +
     data.education.map(e => '<div><dt>' + esc(e.period) + '</dt><dd><h3>' + tr(e.degree) + ' · ' + tr(e.field) + '</h3><p>' + tr(e.institution) + ' · ' + tr(e.school) + '</p><p class="cv-detail"><strong>' + bi('Thesis: ','学位论文：') + '</strong>' + tr(e.thesis) + '</p><p class="cv-detail">' + tr(e.summary) + '</p>' + (e.supervisor ? '<p class="cv-detail">' + bi('Supervisor: ','导师：') + tr(e.supervisor) + '</p>' : '') + (e.funding ? '<p class="cv-detail">' + tr(e.funding) + '</p>' : '') + '</dd></div>').join('') + '</dl></section>';
-  return '<header class="page-heading"><p class="eyebrow">' + bi('Background & experience','背景与经历') + '</p><h1>' + bi('About / CV','关于 / 履历') + '</h1><p>' + tr(data.meta.name) + ' · ' + tr(data.meta.title) + ' · ' + tr(data.meta.affiliation) + '</p></header>' +
+  return '<header class="page-heading"><p class="eyebrow">' + bi('Background & experience','背景与经历') + '</p><h1>' + bi('About / CV','关于 / 履历') + '</h1><p>' + tr(data.meta.name) + ' · ' + tr(data.meta.title) + ' · ' + tr(data.meta.supervisionRole) + ' · ' + tr(data.meta.affiliation) + '</p></header>' +
     '<div class="about-layout"><div>' + experience + education +
     '<section class="about-section"><h2>' + bi('Professional qualifications','专业技术资格') + '</h2>' + list(data.qualifications.map(q=>({en:q.year+' · '+q.title.en,zh:q.year+'年 · '+q.title.zh}))) + '</section>' +
     '<section class="about-section"><h2>' + bi('Academic appointments & memberships','学术兼职与会员') + '</h2>' + list(data.academicAppointments) + '</section>' +

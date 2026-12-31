@@ -311,3 +311,4 @@ html[lang="zh-CN"] [data-english-only]{display:none}
 .tag.substantive-examination,.tag.published,.tag.filed{background:#f6f0e6;color:#7a5725}
 @media(max-width:950px){.filters.has-status{grid-template-columns:repeat(3,minmax(0,1fr))}.filters.has-status .search-field,.filters.has-status .reset-button{grid-column:1 / -1}}
 @media(max-width:640px){.filters.has-status{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.has-status .stage-field{grid-column:1 / -1}.publication,.project,.patent{padding-top:10px;padding-bottom:10px}}
+.preprint .author-roles{white-space:nowrap}

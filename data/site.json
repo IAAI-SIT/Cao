@@ -21,7 +21,7 @@
     "redesignDate": "2026-10-29",
     "chineseProfile": "https://www.sit.edu.cn/info/2201/155331.htm",
     "wordmark": "曹国刚 / Guogang Cao",
-    "contentUpdate": "2026-10-30",
+    "contentUpdate": "2026-12-31",
     "primarySource": {
       "path": "incoming/cao_cv_2026.txt",
       "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
@@ -39,7 +39,8 @@
     "contentCounts": {
       "publications": 52,
       "projects": 23,
-      "patents": 27
+      "patents": 28,
+      "preprints": 2
     },
     "emailContacts": [
       {
@@ -60,7 +61,16 @@
         "encoding": "base64",
         "encoded": "Y2FvZ3VvZ2FuZ0BzaXQuZWR1LmNu"
       }
-    ]
+    ],
+    "supervisionRole": {
+      "en": "Master's Supervisor",
+      "zh": "硕士生导师",
+      "source": {
+        "kind": "university-profile-and-owner-instruction",
+        "date": "2026-12-31",
+        "url": "https://www.sit.edu.cn/info/2201/155331.htm"
+      }
+    }
   },
   "directions": [
     {
@@ -4190,7 +4200,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "在研"
     },
     {
       "id": "project-01",
@@ -4230,7 +4241,8 @@
       "homeRole": {
         "en": "PI",
         "zh": "主持"
-      }
+      },
+      "status": "在研"
     },
     {
       "id": "project-02",
@@ -4275,6 +4287,14 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
+      },
+      "status": "已结题",
+      "completionBasis": {
+        "kind": "owner-instruction-based-on-planned-period",
+        "asOf": "2026-12-31",
+        "plannedEndBoundary": "2026-10-31",
+        "rule": "Mark documented planned end boundaries on or before the review date completed.",
+        "independentAcceptanceVerified": false
       }
     },
     {
@@ -4311,7 +4331,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-21",
@@ -4325,7 +4346,7 @@
         "zh": "上海应用技术大学创新创业实践示范基地建设",
         "en": "SIT Innovation and Entrepreneurship Practice Demonstration Base Program"
       },
-      "number": "",
+      "number": "GC-202504",
       "period": "2025–2027",
       "amount": "",
       "role": {
@@ -4344,9 +4365,34 @@
       },
       "featured": false,
       "numberAssignment": {
-        "value": "none",
+        "value": "assigned",
+        "number": "GC-202504",
         "sourceKind": "owner-confirmation",
-        "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
+        "date": "2026-12-31",
+        "sourceFile": "docs/audits/review-preferences-2026-12-31.json"
+      },
+      "status": "在研",
+      "numberAssignmentHistory": [
+        {
+          "value": "none",
+          "sourceKind": "owner-confirmation",
+          "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
+        }
+      ],
+      "verification": {
+        "checkedAt": "2026-12-31",
+        "appliedCorrections": [
+          {
+            "field": "number",
+            "oldValue": "",
+            "value": "GC-202504",
+            "sourceKind": "owner-confirmation",
+            "date": "2026-12-31",
+            "evidenceFile": "docs/audits/review-preferences-2026-12-31.json",
+            "evidenceUrl": "https://pdf.hanspub.org/ces_3096355.pdf",
+            "statement": "Owner confirms GC-202504 belongs to the existing 智熔立方 project."
+          }
+        ]
       }
     },
     {
@@ -4383,7 +4429,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-03",
@@ -4428,7 +4475,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-04",
@@ -4534,7 +4582,8 @@
       "homeRole": {
         "en": "PI",
         "zh": "主持"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-06",
@@ -4571,7 +4620,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-07",
@@ -4608,7 +4658,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-08",
@@ -4645,7 +4696,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-23",
@@ -4682,7 +4734,15 @@
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
       },
-      "titleStatus": "not-supplied"
+      "titleStatus": "not-supplied",
+      "status": "已结题",
+      "completionBasis": {
+        "kind": "owner-instruction-based-on-planned-period",
+        "asOf": "2026-12-31",
+        "plannedEndBoundary": "2026-12-31",
+        "rule": "Mark documented planned end boundaries on or before the review date completed.",
+        "independentAcceptanceVerified": false
+      }
     },
     {
       "id": "project-09",
@@ -4727,7 +4787,8 @@
         "value": "none",
         "sourceKind": "owner-confirmation",
         "sourceFile": "docs/audits/user-confirmations-2026-10-30.json"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-10",
@@ -4758,7 +4819,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 62,
         "recordNumber": 15
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-11",
@@ -4789,7 +4851,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 63,
         "recordNumber": 16
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-12",
@@ -4829,7 +4892,8 @@
       "homeRole": {
         "en": "PI",
         "zh": "主持"
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-13",
@@ -4860,7 +4924,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 65,
         "recordNumber": 18
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-14",
@@ -4891,7 +4956,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 66,
         "recordNumber": 19
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-15",
@@ -4922,6 +4988,14 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 67,
         "recordNumber": 20
+      },
+      "status": "已结题",
+      "completionBasis": {
+        "kind": "owner-instruction-based-on-planned-period",
+        "asOf": "2026-12-31",
+        "plannedEndBoundary": "2017-12-31",
+        "rule": "Mark documented planned end boundaries on or before the review date completed.",
+        "independentAcceptanceVerified": false
       }
     },
     {
@@ -4953,6 +5027,14 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 68,
         "recordNumber": 21
+      },
+      "status": "已结题",
+      "completionBasis": {
+        "kind": "owner-instruction-based-on-planned-period",
+        "asOf": "2026-12-31",
+        "plannedEndBoundary": "2017-06-30",
+        "rule": "Mark documented planned end boundaries on or before the review date completed.",
+        "independentAcceptanceVerified": false
       }
     },
     {
@@ -4984,7 +5066,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 69,
         "recordNumber": 22
-      }
+      },
+      "status": "已结题"
     },
     {
       "id": "project-18",
@@ -5015,7 +5098,8 @@
         "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
         "line": 70,
         "recordNumber": 23
-      }
+      },
+      "status": "已结题"
     }
   ],
   "patents": [
@@ -5685,8 +5769,8 @@
       "inventors": "毛红东，曹国刚，杨兆均",
       "date": "2025-11-07",
       "dateKind": "publication",
-      "type": "pending",
-      "year": 2025,
+      "type": "granted-invention",
+      "year": 2026,
       "statusOriginal": "实审",
       "cvNumber": 14,
       "currentCitation": "毛红东, 曹国刚, 杨兆均. 基于流线追踪的神经纤维束重建方法及系统. 发明专利, 公开号: CN120912778A, 公开日: 2025-07-31, 实审",
@@ -5697,20 +5781,19 @@
         "recordNumber": 14
       },
       "currentLegalStatusVerified": false,
-      "stage": "substantive-examination",
+      "stage": "granted",
       "stageEvidence": {
-        "kind": "supplied-cv",
-        "originalStatus": "实审",
-        "source": {
-          "path": "incoming/cao_cv_2026.txt",
-          "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
-          "line": 140,
-          "recordNumber": 14
-        },
+        "kind": "third-party-prosecution-event",
+        "provider": "Google Patents",
+        "eventCode": "GR01",
+        "eventDate": "2026-11-06",
+        "eventTitle": "Patent grant",
+        "url": "https://patents.google.com/patent/CN120912778B/zh",
+        "checkedAt": "2026-12-31",
         "officialCurrentStatusVerified": false
       },
       "verification": {
-        "checkedAt": "2026-10-30",
+        "checkedAt": "2026-12-31",
         "auditFile": "docs/audits/patents-2026-10-30.json",
         "officialCurrentLegalStatusVerified": false,
         "recordEvidence": "secondary-record-matched-primary-document-unavailable",
@@ -5742,6 +5825,41 @@
             "evidenceUrls": [
               "https://patents.google.com/patent/CN120912778A/zh"
             ]
+          },
+          {
+            "field": "grantPublicationNumber",
+            "value": "CN120912778B",
+            "sourceKind": "third-party-record-and-owner-update-instruction",
+            "date": "2026-12-31",
+            "evidenceUrl": "https://patents.google.com/patent/CN120912778B/zh"
+          },
+          {
+            "field": "grantPublicationDate",
+            "value": "2026-11-06",
+            "sourceKind": "third-party-record-and-owner-update-instruction",
+            "date": "2026-12-31",
+            "evidenceUrl": "https://patents.google.com/patent/CN120912778B/zh"
+          },
+          {
+            "field": "type",
+            "value": "granted-invention",
+            "sourceKind": "third-party-record-and-owner-update-instruction",
+            "date": "2026-12-31",
+            "evidenceUrl": "https://patents.google.com/patent/CN120912778B/zh"
+          },
+          {
+            "field": "stage",
+            "value": "granted",
+            "sourceKind": "third-party-record-and-owner-update-instruction",
+            "date": "2026-12-31",
+            "evidenceUrl": "https://patents.google.com/patent/CN120912778B/zh"
+          },
+          {
+            "field": "year",
+            "value": 2026,
+            "sourceKind": "third-party-record-and-owner-update-instruction",
+            "date": "2026-12-31",
+            "evidenceUrl": "https://patents.google.com/patent/CN120912778B/zh"
           }
         ],
         "ownerConfirmedFields": [
@@ -5753,11 +5871,41 @@
           "sourceValue": "2025-07-31",
           "thirdPartyValue": "2025-11-07",
           "reason": "CV labels filing date as publication date; only third-party contrary metadata is currently available. Original value retained internally; exact date omitted publicly."
-        }
+        },
+        "latestAuditFile": "docs/audits/preprints-patents-projects-2026-12-31.json"
       },
       "links": {
-        "record": "https://patents.google.com/patent/CN120912778A/zh"
-      }
+        "record": "https://patents.google.com/patent/CN120912778B/zh"
+      },
+      "stageHistory": [
+        {
+          "stage": "substantive-examination",
+          "stageEvidence": {
+            "kind": "supplied-cv",
+            "originalStatus": "实审",
+            "source": {
+              "path": "incoming/cao_cv_2026.txt",
+              "sha256": "002f85a23eb90e063de6e6767b508444c61ca91cafffc8a98fc4e9593067322d",
+              "line": 140,
+              "recordNumber": 14
+            },
+            "officialCurrentStatusVerified": false
+          },
+          "asRecordedAt": "2026-12-31"
+        }
+      ],
+      "statusHistory": [
+        {
+          "type": "pending",
+          "number": "CN120912778A",
+          "year": 2025,
+          "stage": "substantive-examination"
+        }
+      ],
+      "grantPublicationNumber": "CN120912778B",
+      "grantPublicationDate": "2026-11-06",
+      "applicationNumber": "202511068517.9",
+      "applicationDate": "2025-07-31"
     },
     {
       "id": "patent-20",
@@ -6798,6 +6946,61 @@
           "asRecordedAt": "2026-10-30"
         }
       ]
+    },
+    {
+      "id": "patent-28",
+      "sourceNumber": null,
+      "cvNumber": null,
+      "original": null,
+      "currentCitation": null,
+      "title": {
+        "zh": "一种视网膜图像分割方法及系统",
+        "en": "Retinal image segmentation method and system"
+      },
+      "inventors": "曹国刚; 许颖; 赵为刘; 唐庭辉; 蔡炎",
+      "number": "CN122929199A",
+      "applicationNumber": "202611127879.5",
+      "applicationDate": "2026-07-28",
+      "date": "2026-10-16",
+      "dateKind": "publication",
+      "type": "pending",
+      "year": 2026,
+      "statusOriginal": null,
+      "stage": "substantive-examination",
+      "applicant": {
+        "zh": "上海应用技术大学",
+        "en": "Shanghai Institute of Technology"
+      },
+      "source": {
+        "kind": "owner-authorized-external-record",
+        "date": "2026-12-31",
+        "auditFile": "docs/audits/preprints-patents-projects-2026-12-31.json",
+        "urls": [
+          "https://patents.google.com/patent/CN122929199A/zh",
+          "https://eureka.patsnap.com/patent/CN122929199A"
+        ]
+      },
+      "currentLegalStatusVerified": false,
+      "stageEvidence": {
+        "kind": "third-party-prosecution-event",
+        "provider": "Google Patents",
+        "eventCode": "SE01",
+        "eventDate": "2026-11-03",
+        "eventTitle": "Entry into force of request for substantive examination",
+        "url": "https://patents.google.com/patent/CN122929199A/zh",
+        "checkedAt": "2026-12-31",
+        "officialCurrentStatusVerified": false
+      },
+      "verification": {
+        "status": "externally-corroborated-owner-authorized-addition",
+        "checkedAt": "2026-12-31",
+        "auditFile": "docs/audits/preprints-patents-projects-2026-12-31.json",
+        "officialCurrentLegalStatusVerified": false
+      },
+      "translationStatus": "descriptive English translation of Chinese patent title",
+      "links": {
+        "record": "https://patents.google.com/patent/CN122929199A/zh"
+      }
     }
   ],
   "education": [
@@ -7126,7 +7329,8 @@
           "patent-21",
           "patent-25",
           "patent-26",
-          "patent-27"
+          "patent-27",
+          "patent-28"
         ]
       },
       {
@@ -7138,7 +7342,8 @@
         "patentIds": [
           "patent-06",
           "patent-23",
-          "patent-24"
+          "patent-24",
+          "patent-28"
         ]
       },
       {
@@ -7292,6 +7497,16 @@
         "line": 155
       },
       "tenure": null
+    },
+    {
+      "zh": "上海市生物医学工程学会介入医学工程专业委员会常务委员",
+      "en": "Standing Committee Member, Committee on Interventional Medical Engineering, Shanghai Society of Biomedical Engineering",
+      "source": {
+        "kind": "owner-instruction",
+        "date": "2026-12-31"
+      },
+      "tenure": null,
+      "translationStatus": "descriptive English translation"
     },
     {
       "en": "Member, Biomedical Information Committee, Shanghai Society of Biomedical Engineering",
@@ -7689,5 +7904,56 @@
       "confirmation": "Keep PRCV conference papers only; hide other conference series and publications before2010."
     },
     "preserveAllSourceRecords": true
+  },
+  "preprints": [
+    {
+      "id": "preprint-01",
+      "title": "Multimodal Feature Fusion Network with 3D Data Compression for Retinal Image Segmentation",
+      "authors": "Guogang Cao; Wanying Liang; Zhaojun Yang; Sai Zhang; Tao Zhong; Songwen Pei; Min Ke; Bin Jiang; Fang Li; Xiaomin Chen",
+      "venue": "SSRN",
+      "year": 2026,
+      "postedDate": "2026-03-22",
+      "doi": "10.2139/ssrn.6446244",
+      "url": "https://ssrn.com/abstract=6446244",
+      "status": "preprint",
+      "countedAsFormal": false,
+      "authorRoles": [
+        "first-author"
+      ],
+      "source": {
+        "kind": "preprint-repository-and-crossref",
+        "checkedAt": "2026-12-31",
+        "urls": [
+          "https://ssrn.com/abstract=6446244",
+          "https://api.crossref.org/works/10.2139/ssrn.6446244"
+        ]
+      }
+    },
+    {
+      "id": "preprint-02",
+      "title": "MSAF-Net: A Multi-Scale Attention Fusion Network Integrating Structural Priors for Hyperreflective Foci Segmentation in OCT",
+      "authors": "Guogang Cao; Weiliu Zhao; Yan Cai; Tinghui Tang; Ying Xu; Dong Wang; Min Ke; Qing Bao; Bin Jiang; Xiaomin Chen",
+      "venue": "SSRN",
+      "year": 2026,
+      "postedDate": "2026-05-16",
+      "doi": "10.2139/ssrn.6771693",
+      "url": "https://ssrn.com/abstract=6771693",
+      "status": "preprint",
+      "countedAsFormal": false,
+      "authorRoles": [
+        "first-author"
+      ],
+      "source": {
+        "kind": "preprint-repository-and-crossref",
+        "checkedAt": "2026-12-31",
+        "urls": [
+          "https://ssrn.com/abstract=6771693",
+          "https://api.crossref.org/works/10.2139/ssrn.6771693"
+        ]
+      }
+    }
+  ],
+  "preprintDisplay": {
+    "visible": false
   }
 }

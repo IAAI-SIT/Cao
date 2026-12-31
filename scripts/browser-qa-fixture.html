@@ -43,7 +43,7 @@
    else report.sharedStyles[styleKey]=commonStyle;
    check([...d.querySelectorAll('.publication:not(.compact) h3,.project:not(.compact) h3,.patent h3')].every(el=>w.getComputedStyle(el).fontSize==='14px'&&w.getComputedStyle(el).lineHeight==='21px'),label+' uniform full-record titles');
    const originalTitles=[...d.querySelectorAll('.original-title')];
-   const expectedOriginalCount={publications:publicPapers.filter(p=>p.publicationLanguage==='zh').length,projects:expectedData.projects.filter(p=>p.titleStatus!=='not-supplied').length,patents:27}[page]||0;
+   const expectedOriginalCount={publications:publicPapers.filter(p=>p.publicationLanguage==='zh').length,projects:expectedData.projects.filter(p=>p.titleStatus!=='not-supplied').length,patents:expectedData.patents.length}[page]||0;
    check(originalTitles.length===expectedOriginalCount,label+' Chinese original title rows');
    check(originalTitles.every(el=>lang==='en'?w.getComputedStyle(el).display!=='none':w.getComputedStyle(el).display==='none'),label+' original title language visibility');
    if(lang==='en')check(originalTitles.every(el=>{
@@ -66,6 +66,7 @@
     check([...d.querySelectorAll('.project-column-title')].map(el=>el.textContent).join('|')===['funded','industry'].map(category=>expectedData.home.projectLabels[category][lang]).join('|'),label+' homepage-only project labels');
     const overview=d.querySelector('#research-title');
     check(overview.textContent===(lang==='zh'?'研究方向：':'Research focus: ')+expectedData.home.researchFocus[lang]&&w.getComputedStyle(overview).position!=='absolute'&&overview.scrollWidth<=overview.clientWidth,label+' visible and wrapping overall research focus');
+    check(d.querySelector('.profile-role').textContent.includes(expectedData.meta.supervisionRole[lang]),label+' homepage supervisor role');
     check(d.querySelectorAll('.publication.compact').length===8,label+' 8 papers');
     check(d.querySelectorAll('.project.compact').length===8,label+' 8 projects');
     check([...d.querySelectorAll('[data-project-category]')].map(el=>el.dataset.projectCategory).join(',')==='funded,industry',label+' two home project groups');
@@ -84,7 +85,10 @@
     report.cases.push({page,lang,width,height:d.documentElement.scrollHeight,overflow:d.documentElement.scrollWidth>w.innerWidth});
     const expected={publications:publicPapers.length,projects:23,patents:expectedData.patents.length};
     if(page==='projects'){
-     check(d.querySelectorAll('.project').length===expected[page],label+' complete projects');check(d.querySelector('#project-04').textContent.includes(lang==='zh'?'已结题':'Completed'),label+' owner project completion');check(!d.body.innerText.includes('1.5万元')&&!d.body.innerText.includes('经费：3万元'),label+' no low-funding disclosure');check(!/具体题目未列|specific title not supplied|as recorded|未注明/.test(d.body.innerText),label+' no public missing-field notes');
+     check(d.querySelectorAll('.project').length===expected[page],label+' complete projects');check(d.querySelector('#project-04').textContent.includes(lang==='zh'?'已结题':'Completed'),label+' owner project completion');
+     for(const id of ['project-02','project-15','project-16','project-23'])check(d.getElementById(id).textContent.includes(lang==='zh'?'已结题':'Completed'),label+' elapsed project completion '+id);check(!d.body.innerText.includes('1.5万元')&&!d.body.innerText.includes('经费：3万元'),label+' no low-funding disclosure');check(!/具体题目未列|specific title not supplied|as recorded|未注明/.test(d.body.innerText),label+' no public missing-field notes');
+     check(expectedData.projects.every(p=>d.getElementById(p.id).querySelector('.record-meta').lastElementChild.textContent===(p.status==='已结题'?(lang==='zh'?'已结题':'Completed'):(lang==='zh'?'在研':'Ongoing'))),label+' uniform project status labels');
+     check(d.querySelector('#project-21').textContent.includes('GC-202504'),label+' confirmed base number');
      check([...d.querySelectorAll('.project-category')].map(el=>el.id).join(',')==='funded,industry,institutional',label+' three project categories');
      check([...d.querySelectorAll('.project-category')].every(el=>el.querySelector('h2').textContent===expectedData.projectCategories[el.id][lang]),label+' bilingual project-category names');
      check([...d.querySelectorAll('.project-category')].map(el=>el.querySelectorAll('.project').length).join(',')==='10,4,9',label+' project category totals');
@@ -95,6 +99,11 @@
      check(d.querySelector('#experience').compareDocumentPosition(d.querySelector('#education'))&w.Node.DOCUMENT_POSITION_FOLLOWING,label+' work before education');
      check(!d.querySelector('#experience .cv-list')&&d.querySelectorAll('#experience .cv-detail').length===4,label+' four concise work summaries');
      check(d.querySelectorAll('.review-grid li').length===6,label+' six selected review journals');
+     check(d.querySelector('.page-heading').textContent.includes(expectedData.meta.supervisionRole[lang]),label+' masters supervisor role');
+     const standingMember=expectedData.academicAppointments.find(item=>item.zh==='上海市生物医学工程学会介入医学工程专业委员会常务委员');
+     const biomedicalMember=expectedData.academicAppointments.find(item=>item.zh==='上海市生物医学工程学会生物医学信息专业委员会委员');
+     check(d.body.innerText.includes(standingMember[lang]),label+' standing committee membership');
+     check(d.body.innerText.indexOf(standingMember[lang])<d.body.innerText.indexOf(biomedicalMember[lang]),label+' Shanghai membership order');
      check(!/MICCAI 2023|Earlier research interests|过往研究兴趣/.test(d.body.innerText),label+' concise CV sections');
      check(d.body.innerText.includes(lang==='zh'?'中国计算机学会高级会员':'Senior Member, China Computer Federation'),label+' CCF senior member');
      check([...d.links].some(a=>a.href==='https://www.sit.edu.cn/info/2201/155331.htm'),label+' university profile');
@@ -108,6 +117,9 @@
      const f=d.querySelector('[data-filters]');
      const change=()=>f.dispatchEvent(new w.Event('input',{bubbles:true}));
      if(page==='publications'){
+      check(!d.querySelector('#preprints')&&!d.querySelector('[data-preprint-ref]'),label+' preprints hidden');
+      check(expectedData.preprints.every(p=>!d.body.textContent.includes(p.title)&&!d.body.textContent.includes(p.doi)),label+' hidden preprints absent from page content');
+      check(d.querySelector('.page-heading .page-count').textContent===String(publicPapers.length),label+' formal count excludes hidden preprints');
       check([...d.querySelectorAll('[data-record]')].every(el=>publicPaperIDs.has(el.id)),label+' public selection contains no hidden records');
       check(d.querySelectorAll('[data-kind=conference]').length===1&&d.querySelector('#pub-52'),label+' only PRCV conference is public');
       check([...d.querySelectorAll('#year option')].every(el=>!el.value||Number(el.value)>=2010),label+' year filter excludes pre2010');
@@ -138,7 +150,7 @@
        if(previous.type!==p.type)return ranks[previous.type]<ranks[p.type];
        return (previous.grantPublicationDate||previous.date||'')>=(p.grantPublicationDate||p.date||'');
       }),label+' patent year/type/date order');
-      check(defaultPatentIDs.slice(0,3).join(',')==='patent-14,patent-26,patent-27',label+' 2026 grant and applications first');
+      check(defaultPatentIDs.slice(0,3).join(',')==='patent-19,patent-14,patent-28',label+' 2026 grants and applications first');
       check([...d.querySelectorAll('.patent')].every(el=>el.querySelector('h3 a')?.href===expectedData.patents.find(p=>p.id===el.id).links.record),label+' all patent record links');
       check(d.querySelectorAll('.patent a[href$=".pdf"]').length===22,label+' exact-document PDF links');
       check(d.querySelector('#patent-14 h3 a').href.endsWith('/CN116999187B/zh')&&!d.querySelector('#patent-14 a[href$=".pdf"]'),label+' B number not linked to old A PDF');
